@@ -61,25 +61,6 @@ void main()
 }
 """
 
-LAMP_VERTEX = """
-#version 330 core
-layout (location = 0) in vec3 aPos;
-uniform mat4 model;
-uniform mat4 view;
-uniform mat4 projection;
-void main() {
-    gl_Position = projection * view * model * vec4(aPos,1.0);
-}
-"""
-
-LAMP_FRAGMENT = """
-#version 330 core
-out vec4 FragColor;
-void main() {
-    FragColor = vec4(1.0);
-}
-"""
-
 # -------- CUBE DATA --------
 vertices = np.array([
     -0.5,-0.5,-0.5, 0,0,-1,  0.5,-0.5,-0.5, 0,0,-1,  0.5,0.5,-0.5, 0,0,-1,
@@ -129,7 +110,7 @@ def main():
     if not glfw.init():
         return
 
-    window = glfw.create_window(800,600,"Table + Lighting",None,None)
+    window = glfw.create_window(800,600,"Table Only",None,None)
     if not window:
         glfw.terminate()
         return
@@ -139,7 +120,6 @@ def main():
     glEnable(GL_DEPTH_TEST)
 
     shader = create_program(VERTEX_SHADER, FRAGMENT_SHADER)
-    lamp_shader = create_program(LAMP_VERTEX, LAMP_FRAGMENT)
 
     vbo = glGenBuffers(1)
     vao = glGenVertexArrays(1)
@@ -195,19 +175,6 @@ def main():
             )
             glUniformMatrix4fv(glGetUniformLocation(shader,"model"), 1, GL_FALSE, model)
             glDrawArrays(GL_TRIANGLES, 0, 36)
-
-        # ----- LIGHT CUBE -----
-        glUseProgram(lamp_shader)
-        glUniformMatrix4fv(glGetUniformLocation(lamp_shader,"view"), 1, GL_FALSE, view)
-        glUniformMatrix4fv(glGetUniformLocation(lamp_shader,"projection"), 1, GL_FALSE, projection)
-
-        model = pyrr.matrix44.create_from_translation(pyrr.Vector3(light_pos))
-        model = pyrr.matrix44.multiply(
-            pyrr.matrix44.create_from_scale(pyrr.Vector3([0.2, 0.2, 0.2])),
-            model
-        )
-        glUniformMatrix4fv(glGetUniformLocation(lamp_shader,"model"), 1, GL_FALSE, model)
-        glDrawArrays(GL_TRIANGLES, 0, 36)
 
         glfw.swap_buffers(window)
 
